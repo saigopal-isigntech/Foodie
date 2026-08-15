@@ -1,0 +1,274 @@
+import {
+  ArrowRight,
+  CalendarDays,
+  Package,
+  ShoppingBag,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+
+interface OrderItem {
+  name: string;
+  quantity: number;
+  price: number;
+}
+
+interface Order {
+  id: string;
+  date: string;
+  restaurant: string;
+  items: OrderItem[];
+  total: number;
+  status:
+    | "Placed"
+    | "Preparing"
+    | "Out for Delivery"
+    | "Delivered"
+    | "Cancelled";
+}
+
+const orders: Order[] = [
+  {
+    id: "FD1001",
+    date: "10 Aug 2026",
+    restaurant: "Spice Garden",
+    items: [
+      {
+        name: "Chicken Biryani",
+        quantity: 2,
+        price: 249,
+      },
+      {
+        name: "Butter Naan",
+        quantity: 2,
+        price: 45,
+      },
+    ],
+    total: 628.95,
+    status: "Delivered",
+  },
+  {
+    id: "FD1002",
+    date: "09 Aug 2026",
+    restaurant: "Urban Tadka",
+    items: [
+      {
+        name: "Paneer Butter Masala",
+        quantity: 1,
+        price: 220,
+      },
+      {
+        name: "Garlic Naan",
+        quantity: 2,
+        price: 55,
+      },
+    ],
+    total: 388.5,
+    status: "Out for Delivery",
+  },
+  {
+    id: "FD1003",
+    date: "07 Aug 2026",
+    restaurant: "Burger House",
+    items: [
+      {
+        name: "Classic Chicken Burger",
+        quantity: 1,
+        price: 199,
+      },
+      {
+        name: "French Fries",
+        quantity: 1,
+        price: 99,
+      },
+    ],
+    total: 313.9,
+    status: "Preparing",
+  },
+];
+
+const getStatusClasses = (status: Order["status"]) => {
+  switch (status) {
+    case "Delivered":
+      return "bg-green-50 text-green-600";
+
+    case "Out for Delivery":
+      return "bg-blue-50 text-blue-600";
+
+    case "Preparing":
+      return "bg-yellow-50 text-yellow-600";
+
+    case "Placed":
+      return "bg-orange-50 text-orange-600";
+
+    case "Cancelled":
+      return "bg-red-50 text-red-600";
+
+    default:
+      return "bg-zinc-50 text-zinc-600";
+  }
+};
+
+const Orders = () => {
+  return (
+    <div className="min-h-screen bg-zinc-50">
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+
+        {/* Header */}
+        <div>
+          <p className="text-sm font-semibold text-orange-500">
+            Your Foodie journey
+          </p>
+
+          <h1 className="mt-1 text-3xl font-black text-zinc-900">
+            My Orders
+          </h1>
+
+          <p className="mt-2 text-sm text-zinc-500">
+            Track and view all your previous orders.
+          </p>
+        </div>
+
+        {/* Orders */}
+        <div className="mt-8 space-y-5">
+
+          {orders.map((order) => (
+            <article
+              key={order.id}
+              className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-md"
+            >
+
+              {/* Top */}
+              <div className="flex flex-col gap-4 border-b border-zinc-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+
+                <div className="flex items-center gap-4">
+
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
+                    <ShoppingBag size={22} />
+                  </div>
+
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-black text-zinc-900">
+                        Order #{order.id}
+                      </h2>
+
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${getStatusClasses(
+                          order.status,
+                        )}`}
+                      >
+                        {order.status}
+                      </span>
+                    </div>
+
+                    <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
+
+                      <span className="flex items-center gap-1">
+                        <CalendarDays size={14} />
+                        {order.date}
+                      </span>
+
+                      <span>•</span>
+
+                      <span>
+                        {order.restaurant}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <Link
+                  to={`/orders/${order.id}`}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 py-2.5 text-sm font-semibold text-zinc-700 transition hover:border-orange-300 hover:text-orange-500"
+                >
+                  View Details
+                  <ArrowRight size={16} />
+                </Link>
+              </div>
+
+              {/* Items */}
+              <div className="p-5">
+
+                <div className="flex items-center gap-2 text-sm font-bold text-zinc-800">
+                  <Package
+                    size={17}
+                    className="text-orange-500"
+                  />
+
+                  Items
+                </div>
+
+                <div className="mt-4 divide-y divide-zinc-100">
+                  {order.items.map(
+                    (item, index) => (
+                      <div
+                        key={`${order.id}-${index}`}
+                        className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
+                      >
+                        <div>
+                          <p className="text-sm font-semibold text-zinc-800">
+                            {item.name}
+                          </p>
+
+                          <p className="mt-1 text-xs text-zinc-500">
+                            Quantity: {item.quantity}
+                          </p>
+                        </div>
+
+                        <p className="text-sm font-bold text-zinc-900">
+                          ₹
+                          {(
+                            item.price *
+                            item.quantity
+                          ).toFixed(2)}
+                        </p>
+                      </div>
+                    ),
+                  )}
+                </div>
+
+                {/* Total */}
+                <div className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-5">
+                  <span className="text-sm font-semibold text-zinc-500">
+                    Total Amount
+                  </span>
+
+                  <span className="text-xl font-black text-orange-500">
+                    ₹{order.total.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {/* Empty State Example */}
+        {orders.length === 0 && (
+          <div className="mt-10 rounded-2xl border border-zinc-200 bg-white px-6 py-16 text-center">
+            <ShoppingBag
+              size={45}
+              className="mx-auto text-zinc-300"
+            />
+
+            <h2 className="mt-5 text-xl font-black text-zinc-900">
+              No orders yet
+            </h2>
+
+            <p className="mt-2 text-sm text-zinc-500">
+              Your completed orders will appear here.
+            </p>
+
+            <Link
+              to="/restaurants"
+              className="mt-6 inline-flex rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-white hover:bg-orange-600"
+            >
+              Start Ordering
+            </Link>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};
+
+export default Orders;
