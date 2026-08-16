@@ -7,6 +7,10 @@ export interface Restaurant {
   reviewCount: number;
   deliveryTime: string;
   priceRange: string;
+  priceForTwo: number;
   location: string;
   isOpen: boolean;
+  description: string;
+  address: string;
+  phone: string;
 }

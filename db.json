@@ -1,0 +1,312 @@
+{
+  "restaurants": [
+    {
+      "id": "1",
+      "name": "Spice Garden",
+      "image": "/images/spice-garden.jpg",
+      "cuisine": [
+        "Indian",
+        "Chinese"
+      ],
+      "rating": 4.5,
+      "deliveryTime": "30-40 min",
+      "priceForTwo": 500,
+      "location": "Hyderabad",
+      "isOpen": true,
+      "description": "Authentic Indian and Chinese dishes prepared with fresh ingredients.",
+      "address": "Madhapur, Hyderabad",
+      "phone": "+91 9876543210"
+    },
+    {
+      "id": "2",
+      "name": "Food Palace",
+      "image": "/images/food-palace.jpg",
+      "cuisine": [
+        "North Indian",
+        "Biryani"
+      ],
+      "rating": 4.3,
+      "deliveryTime": "25-35 min",
+      "priceForTwo": 450,
+      "location": "Kondapur",
+      "isOpen": true,
+      "description": "A popular restaurant serving delicious North Indian food and biryani.",
+      "address": "Kondapur, Hyderabad",
+      "phone": "+91 9876543211"
+    },
+    {
+      "id": "3",
+      "name": "Green Leaf",
+      "image": "/images/green-leaf.jpg",
+      "cuisine": [
+        "South Indian",
+        "Vegetarian"
+      ],
+      "rating": 4.1,
+      "deliveryTime": "20-30 min",
+      "priceForTwo": 350,
+      "location": "Gachibowli",
+      "isOpen": false,
+      "description": "Fresh and healthy vegetarian South Indian food.",
+      "address": "Gachibowli, Hyderabad",
+      "phone": "+91 9876543212"
+    }
+  ],
+  "foods": [
+    {
+      "id": "1",
+      "restaurantId": 1,
+      "restaurantName": "Spice Garden",
+      "name": "Chicken Biryani",
+      "image": "/images/chicken-biryani.jpg",
+      "description": "Aromatic basmati rice cooked with tender chicken and authentic spices.",
+      "price": 280,
+      "category": "Biryani",
+      "rating": 4.6,
+      "reviewCount": 120,
+      "isVeg": false,
+      "isAvailable": true,
+      "isPopular": true
+    },
+    {
+      "id": "2",
+      "restaurantId": 1,
+      "restaurantName": "Spice Garden",
+      "name": "Paneer Butter Masala",
+      "image": "/images/paneer-butter-masala.jpg",
+      "description": "Soft paneer cooked in a rich and creamy tomato gravy.",
+      "price": 220,
+      "category": "North Indian",
+      "rating": 4.4,
+      "reviewCount": 95,
+      "isVeg": true,
+      "isAvailable": true,
+      "isPopular": true
+    },
+    {
+      "id": "3",
+      "restaurantId": 1,
+      "restaurantName": "Spice Garden",
+      "name": "Chicken Noodles",
+      "image": "/images/chicken-noodles.jpg",
+      "description": "Stir-fried noodles tossed with chicken and fresh vegetables.",
+      "price": 190,
+      "category": "Chinese",
+      "rating": 4.2,
+      "reviewCount": 70,
+      "isVeg": false,
+      "isAvailable": true,
+      "isPopular": false
+    },
+    {
+      "id": "4",
+      "restaurantId": 2,
+      "restaurantName": "Food Palace",
+      "name": "Mutton Biryani",
+      "image": "/images/mutton-biryani.jpg",
+      "description": "Flavorful basmati rice layered with tender mutton and aromatic spices.",
+      "price": 320,
+      "category": "Biryani",
+      "rating": 4.7,
+      "reviewCount": 150,
+      "isVeg": false,
+      "isAvailable": true,
+      "isPopular": true
+    },
+    {
+      "id": "5",
+      "restaurantId": 2,
+      "restaurantName": "Food Palace",
+      "name": "Butter Naan",
+      "image": "/images/butter-naan.jpg",
+      "description": "Soft Indian flatbread brushed with delicious butter.",
+      "price": 50,
+      "category": "North Indian",
+      "rating": 4.3,
+      "reviewCount": 80,
+      "isVeg": true,
+      "isAvailable": true,
+      "isPopular": false
+    },
+    {
+      "id": "6",
+      "restaurantId": 2,
+      "restaurantName": "Food Palace",
+      "name": "Chicken Tikka",
+      "image": "/images/chicken-tikka.jpg",
+      "description": "Juicy chicken pieces marinated with spices and grilled to perfection.",
+      "price": 240,
+      "category": "Starters",
+      "rating": 4.5,
+      "reviewCount": 110,
+      "isVeg": false,
+      "isAvailable": true,
+      "isPopular": true
+    },
+    {
+      "id": "7",
+      "restaurantId": 3,
+      "restaurantName": "Green Leaf",
+      "name": "Masala Dosa",
+      "image": "/images/masala-dosa.jpg",
+      "description": "Crispy dosa filled with spiced potato masala served with chutney.",
+      "price": 100,
+      "category": "South Indian",
+      "rating": 4.5,
+      "reviewCount": 140,
+      "isVeg": true,
+      "isAvailable": true,
+      "isPopular": true
+    },
+    {
+      "id": "8",
+      "restaurantId": 3,
+      "restaurantName": "Green Leaf",
+      "name": "Idli Sambar",
+      "image": "/images/idli-sambar.jpg",
+      "description": "Soft steamed idlis served with hot sambar and chutney.",
+      "price": 80,
+      "category": "South Indian",
+      "rating": 4.2,
+      "reviewCount": 90,
+      "isVeg": true,
+      "isAvailable": true,
+      "isPopular": false
+    }
+  ],
+  "orders": [
+    {
+      "orderNumber": "FD1786892329663",
+      "date": "16 Aug 2026",
+      "restaurant": "Green Leaf",
+      "items": [
+        {
+          "foodId": "7",
+          "name": "Masala Dosa",
+          "quantity": 1,
+          "price": 100,
+          "image": "/images/masala-dosa.jpg"
+        }
+      ],
+      "subtotal": 100,
+      "deliveryFee": 40,
+      "tax": 5,
+      "total": 145,
+      "status": "Placed",
+      "customer": {
+        "name": "Sai Gopal",
+        "mobile": "9876543210",
+        "email": "saigopal.isigntech@gmail.com",
+        "address": "wj",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "pincode": "523652"
+      },
+      "paymentMethod": "UPI",
+      "deliveryPartner": {
+        "name": "Rahul Kumar",
+        "phone": "+91 98765 43210",
+        "rating": 4.8,
+        "vehicleType": "Bike",
+        "vehicleNumber": "AP 39 AB 1234"
+      },
+      "estimatedDelivery": "5:05 PM",
+      "deliveryDistance": "2.4 km",
+      "tracking": {
+        "restaurant": { "lat": 17.4483, "lng": 78.3915 },
+        "deliveryPartner": { "lat": 17.4354, "lng": 78.3841 },
+        "customer": { "lat": 17.4246, "lng": 78.3757 }
+      },
+      "id": "6_Vz9tKbPoo"
+    },
+    {
+      "orderNumber": "FD1786893073206",
+      "date": "2026-08-16T15:11:13.206Z",
+      "restaurant": "Spice Garden",
+      "items": [
+        {
+          "foodId": "2",
+          "name": "Paneer Butter Masala",
+          "quantity": 1,
+          "price": 220,
+          "image": "/images/paneer-butter-masala.jpg"
+        }
+      ],
+      "subtotal": 220,
+      "deliveryFee": 40,
+      "tax": 11,
+      "total": 271,
+      "status": "Out for Delivery",
+      "customer": {
+        "name": "Sai Gopal",
+        "mobile": "9876543210",
+        "email": "saigopal.isigntech@gmail.com",
+        "address": "dad",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "pincode": "562352"
+      },
+      "paymentMethod": "UPI",
+      "deliveryPartner": {
+        "name": "Ravi Teja",
+        "phone": "+91 99887 66554",
+        "rating": 4.9,
+        "vehicleType": "Scooter",
+        "vehicleNumber": "TS 07 XY 2211"
+      },
+      "estimatedDelivery": "5:05 PM",
+      "deliveryDistance": "2.4 km",
+      "tracking": {
+        "restaurant": { "lat": 17.4453, "lng": 78.3922 },
+        "deliveryPartner": { "lat": 17.4373, "lng": 78.3859 },
+        "customer": { "lat": 17.4296, "lng": 78.3791 }
+      },
+      "id": "IpA6KBOeWe8"
+    },
+    {
+      "orderNumber": "FD1786899310339",
+      "date": "2026-08-16T16:55:10.339Z",
+      "restaurant": "Green Leaf",
+      "items": [
+        {
+          "foodId": "8",
+          "name": "Idli Sambar",
+          "quantity": 1,
+          "price": 80,
+          "image": "/images/idli-sambar.jpg"
+        }
+      ],
+      "subtotal": 80,
+      "deliveryFee": 40,
+      "tax": 4,
+      "total": 124,
+      "status": "Delivered",
+      "customer": {
+        "name": "Sai Gopal",
+        "mobile": "9398844744",
+        "email": "saigopal.isigntech@gmail.com",
+        "address": "narsingi",
+        "city": "Hyderabad",
+        "state": "Telangana",
+        "pincode": "524163"
+      },
+      "paymentMethod": "UPI",
+      "deliveryPartner": {
+        "name": "Venkatesh",
+        "phone": "+91 98989 11223",
+        "rating": 4.7,
+        "vehicleType": "Bike",
+        "vehicleNumber": "TS 09 CD 3478"
+      },
+      "estimatedDelivery": "5:02 PM",
+      "deliveryDistance": "1.1 km",
+      "tracking": {
+        "restaurant": { "lat": 17.4467, "lng": 78.3912 },
+        "deliveryPartner": { "lat": 17.4379, "lng": 78.3823 },
+        "customer": { "lat": 17.4251, "lng": 78.3739 }
+      },
+      "id": "fcR9oNrIdjc"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

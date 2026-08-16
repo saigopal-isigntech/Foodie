@@ -1,7 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "@/layouts/MainLayout";
-
 import Home from "@/pages/Home/Home";
 import Restaurants from "@/pages/Restaurants/Restaurants";
 import RestaurantDetails from "@/pages/RestaurantDetails/RestaurantDetails";
@@ -48,16 +47,19 @@ const AppRoutes = () => {
           path="/checkout"
           element={<Checkout />}
         />
+
         {/* Orders */}
         <Route
           path="/orders"
           element={<Orders />}
         />
+
         {/* Order Details */}
         <Route
-          path="/orders/:orderId"
+          path="/orders/:id"
           element={<OrderDetails />}
         />
+
         {/* Profile */}
         <Route
           path="/profile"

@@ -5,11 +5,17 @@ import {
   ShoppingCart,
   Star,
 } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+
+import {
+  Link,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
+
 import { useState } from "react";
 
-import { foods } from "@/data/foods";
 import { useCart } from "@/context/CartContext";
+import { useFood } from "@/hooks/useFood";
 
 const FoodDetails = () => {
   const { foodId } = useParams();
@@ -19,10 +25,30 @@ const FoodDetails = () => {
 
   const { addItem } = useCart();
 
-  const food = foods.find((item) => item.id === foodId);
+  // Get food from API
+  const {
+    data: food,
+    isLoading,
+    isError,
+  } = useFood(foodId);
 
-  // Food not found
-  if (!food) {
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center bg-zinc-50">
+        <div className="text-center">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-orange-200 border-t-orange-500" />
+
+          <p className="mt-4 text-sm text-zinc-500">
+            Loading food...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error / not found state
+  if (isError || !food) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-zinc-50 px-4">
         <div className="text-center">
@@ -56,7 +82,6 @@ const FoodDetails = () => {
 
     addItem(food, quantity);
 
-    // Go to cart after adding
     navigate("/cart");
   };
 
@@ -78,6 +103,7 @@ const FoodDetails = () => {
 
           {/* ================= IMAGE ================= */}
           <div className="relative h-[350px] sm:h-[450px] lg:h-[600px]">
+
             <img
               src={food.image}
               alt={food.name}
@@ -101,6 +127,7 @@ const FoodDetails = () => {
 
             {/* Veg / Non-Veg */}
             <div className="absolute bottom-5 left-5 flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-lg">
+
               <span
                 className={`h-3 w-3 rounded-full ${
                   food.isVeg
@@ -114,6 +141,7 @@ const FoodDetails = () => {
                   ? "Vegetarian"
                   : "Non-Vegetarian"}
               </span>
+
             </div>
           </div>
 
@@ -143,6 +171,7 @@ const FoodDetails = () => {
 
               {/* Rating */}
               <div className="flex items-center gap-2 rounded-lg bg-yellow-50 px-3 py-2">
+
                 <Star
                   size={17}
                   className="fill-yellow-500 text-yellow-500"
@@ -157,6 +186,7 @@ const FoodDetails = () => {
                     ({food.reviewCount} reviews)
                   </span>
                 )}
+
               </div>
 
               {/* Veg / Non-Veg */}
@@ -167,6 +197,7 @@ const FoodDetails = () => {
                     : "text-red-600"
                 }`}
               >
+
                 <span
                   className={`h-3 w-3 rounded-full ${
                     food.isVeg
@@ -178,11 +209,14 @@ const FoodDetails = () => {
                 {food.isVeg
                   ? "Vegetarian"
                   : "Non-Vegetarian"}
+
               </div>
+
             </div>
 
             {/* Description */}
             <div className="mt-7">
+
               <h2 className="text-sm font-bold text-zinc-900">
                 About this dish
               </h2>
@@ -190,10 +224,12 @@ const FoodDetails = () => {
               <p className="mt-2 leading-7 text-zinc-500">
                 {food.description}
               </p>
+
             </div>
 
             {/* Price */}
             <div className="mt-7 border-y border-zinc-100 py-6">
+
               <p className="text-sm text-zinc-500">
                 Price per item
               </p>
@@ -201,10 +237,12 @@ const FoodDetails = () => {
               <p className="mt-1 text-3xl font-black text-zinc-900">
                 ₹{food.price}
               </p>
+
             </div>
 
             {/* Quantity */}
             <div className="mt-7">
+
               <p className="text-sm font-bold text-zinc-900">
                 Quantity
               </p>
@@ -242,11 +280,13 @@ const FoodDetails = () => {
                 >
                   <Plus size={17} />
                 </button>
+
               </div>
             </div>
 
             {/* Total */}
             <div className="mt-7 flex items-center justify-between">
+
               <span className="text-sm font-semibold text-zinc-500">
                 Total
               </span>
@@ -254,22 +294,27 @@ const FoodDetails = () => {
               <span className="text-2xl font-black text-orange-500">
                 ₹{totalPrice}
               </span>
+
             </div>
 
             {/* Add To Cart */}
             <div className="mt-auto pt-8">
+
               <button
                 type="button"
                 disabled={!food.isAvailable}
                 onClick={handleAddToCart}
                 className="flex w-full items-center justify-center gap-3 rounded-xl bg-orange-500 px-5 py-4 text-sm font-bold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-zinc-300"
               >
+
                 <ShoppingCart size={19} />
 
                 {food.isAvailable
                   ? "Add to Cart"
                   : "Currently Unavailable"}
+
               </button>
+
             </div>
 
           </div>

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { getRestaurants } from "@/services/api/restaurantApi";
+import { getRestaurants } from "@/services/restaurantService";
 
 export const useRestaurants = () => {
   return useQuery({
