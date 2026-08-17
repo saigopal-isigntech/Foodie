@@ -9,8 +9,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { useCart } from "@/context/CartContext";
 import { createOrder } from "@/services/orderService";
-import { applyCoupon } from "@/utils/coupons";
-
+import { applyCoupon } from "@/utils/coupon";
 interface FormData {
   name: string;
   mobile: string;

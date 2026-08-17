@@ -13,22 +13,29 @@ export const coupons: Record<string, CouponDefinition> = {
     type: "fixed",
     value: 100,
   },
+
   FOODIE50: {
     type: "fixed",
     value: 50,
   },
+
   SAVE75: {
     type: "fixed",
     value: 75,
   },
+
   WELCOME20: {
     type: "percentage",
     value: 20,
   },
 };
 
-export const applyCoupon = (code: string, subtotal: number) => {
+export const applyCoupon = (
+  code: string,
+  subtotal: number,
+) => {
   const normalizedCode = code.trim().toUpperCase();
+
   const coupon = coupons[normalizedCode];
 
   if (!coupon) {
