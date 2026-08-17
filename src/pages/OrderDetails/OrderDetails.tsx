@@ -536,6 +536,12 @@ const OrderDetails = () => {
                     <span className="text-zinc-500">Tax</span>
                     <span className="font-semibold">{formatCurrency(order.tax)}</span>
                   </div>
+                  {order.couponCode && order.discount !== undefined && (
+                    <div className="flex items-center justify-between text-emerald-600">
+                      <span className="font-semibold">Coupon ({order.couponCode})</span>
+                      <span className="font-semibold">-{formatCurrency(order.discount)}</span>
+                    </div>
+                  )}
                   <div className="border-t border-zinc-100 pt-3">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-zinc-900">Total</span>

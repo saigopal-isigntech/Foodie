@@ -20,6 +20,8 @@ export interface Order {
   deliveryFee: number;
   tax: number;
   total: number;
+  couponCode?: string;
+  discount?: number;
   status:
     | "Placed"
     | "Preparing"

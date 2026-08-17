@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowLeft,
   CreditCard,
@@ -9,6 +9,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { useCart } from "@/context/CartContext";
 import { createOrder } from "@/services/orderService";
+import { applyCoupon } from "@/utils/coupons";
 
 interface FormData {
   name: string;
@@ -40,7 +41,6 @@ const Checkout = () => {
     subtotal,
     deliveryFee,
     tax,
-    total,
     clearCart,
   } = useCart();
 
@@ -57,6 +57,15 @@ const Checkout = () => {
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [discount, setDiscount] = useState(0);
+  const [couponError, setCouponError] = useState("");
+
+  const finalTotal = useMemo(() => {
+    const calculatedTotal = subtotal + deliveryFee + tax - discount;
+    return Math.max(0, calculatedTotal);
+  }, [subtotal, deliveryFee, tax, discount]);
 
   // Redirect if cart is empty
   if (items.length === 0) {
@@ -83,6 +92,37 @@ const Checkout = () => {
       </div>
     );
   }
+
+  const handleApplyCoupon = () => {
+    const trimmedCode = couponCode.trim();
+
+    if (!trimmedCode) {
+      setCouponError("Invalid coupon code");
+      setAppliedCoupon(null);
+      setDiscount(0);
+      return;
+    }
+
+    const result = applyCoupon(trimmedCode, subtotal);
+
+    if (!result.valid) {
+      setCouponError("Invalid coupon code");
+      setAppliedCoupon(null);
+      setDiscount(0);
+      return;
+    }
+
+    setCouponError("");
+    setAppliedCoupon(result.code);
+    setDiscount(result.discount);
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode("");
+    setCouponError("");
+    setDiscount(0);
+  };
 
   // Handle input changes
   const handleChange = (
@@ -190,7 +230,9 @@ const Checkout = () => {
         subtotal,
         deliveryFee,
         tax,
-        total,
+        couponCode: appliedCoupon ?? undefined,
+        discount: discount > 0 ? discount : undefined,
+        total: finalTotal,
 
         status: "Placed" as const,
 
@@ -513,6 +555,77 @@ const Checkout = () => {
               </div>
             </section>
 
+            {/* Coupon */}
+            <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-500">
+                  <CreditCard size={20} />
+                </div>
+
+                <div>
+                  <h2 className="font-black text-zinc-900">
+                    Have a Coupon?
+                  </h2>
+
+                  <p className="text-xs text-zinc-500">
+                    Apply a valid promo code instantly
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <input
+                  type="text"
+                  value={couponCode}
+                  onChange={(event) => setCouponCode(event.target.value)}
+                  placeholder="Enter coupon code"
+                  className="w-full rounded-xl border border-zinc-200 px-4 py-3 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyCoupon}
+                  className="rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-orange-600"
+                >
+                  Apply
+                </button>
+              </div>
+
+              {couponError && (
+                <p className="mt-3 text-sm font-medium text-red-500">
+                  {couponError}
+                </p>
+              )}
+
+              {appliedCoupon && (
+                <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                        Coupon Applied
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-zinc-900">
+                        {appliedCoupon}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRemoveCoupon}
+                      className="text-sm font-semibold text-red-500 transition hover:text-red-600"
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  <p className="mt-2 text-sm text-emerald-700">
+                    ✓ Coupon {appliedCoupon} applied
+                  </p>
+                  <p className="mt-1 text-sm text-emerald-700">
+                    You saved ₹{discount.toFixed(2)}
+                  </p>
+                </div>
+              )}
+            </section>
+
             {/* Payment */}
             <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
               <div className="flex items-center gap-3">
@@ -692,6 +805,18 @@ const Checkout = () => {
                   ₹{tax.toFixed(2)}
                 </span>
               </div>
+
+              {appliedCoupon && (
+                <div className="flex justify-between text-emerald-600">
+                  <span className="font-semibold">
+                    Coupon ({appliedCoupon})
+                  </span>
+
+                  <span className="font-semibold">
+                    -₹{discount.toFixed(2)}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Total */}
@@ -702,7 +827,7 @@ const Checkout = () => {
                 </span>
 
                 <span className="text-2xl font-black text-orange-500">
-                  ₹{total.toFixed(2)}
+                  ₹{finalTotal.toFixed(2)}
                 </span>
               </div>
             </div>
