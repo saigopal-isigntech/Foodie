@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  Clock3,
+  Search,
+  SlidersHorizontal,
+  Star,
+  X,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import RestaurantGrid from "@/components/restaurant/RestaurantGrid";
@@ -12,7 +21,8 @@ const Restaurants = () => {
     error,
   } = useRestaurants();
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] =
+    useSearchParams();
 
   const categoryFromUrl =
     searchParams.get("category") || "";
@@ -24,15 +34,22 @@ const Restaurants = () => {
     useState(searchFromUrl);
 
   const [selectedCuisine, setSelectedCuisine] =
-    useState(
-      categoryFromUrl || "All",
-    );
+    useState(categoryFromUrl || "All");
 
   const [sortBy, setSortBy] =
     useState("rating");
 
+  const [sortOpen, setSortOpen] =
+    useState(false);
+
+  const [mobileFiltersOpen, setMobileFiltersOpen] =
+    useState(false);
+
+  const sortRef =
+    useRef<HTMLDivElement>(null);
+
   // =====================================================
-  // SYNC SEARCH FROM URL
+  // SYNC URL SEARCH
   // =====================================================
 
   useEffect(() => {
@@ -40,16 +57,45 @@ const Restaurants = () => {
   }, [searchFromUrl]);
 
   // =====================================================
-  // SYNC CATEGORY FROM URL
+  // SYNC URL CATEGORY
   // =====================================================
 
   useEffect(() => {
-    if (categoryFromUrl) {
-      setSelectedCuisine(categoryFromUrl);
-    } else {
-      setSelectedCuisine("All");
-    }
+    setSelectedCuisine(
+      categoryFromUrl || "All",
+    );
   }, [categoryFromUrl]);
+
+  // =====================================================
+  // CLOSE SORT DROPDOWN
+  // =====================================================
+
+  useEffect(() => {
+    const handleOutsideClick = (
+      event: MouseEvent,
+    ) => {
+      if (
+        sortRef.current &&
+        !sortRef.current.contains(
+          event.target as Node,
+        )
+      ) {
+        setSortOpen(false);
+      }
+    };
+
+    document.addEventListener(
+      "mousedown",
+      handleOutsideClick,
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleOutsideClick,
+      );
+    };
+  }, []);
 
   // =====================================================
   // CUISINES
@@ -60,7 +106,8 @@ const Restaurants = () => {
       (restaurant) =>
         restaurant.cuisine
           .split(",")
-          .map((item) => item.trim()),
+          .map((item) => item.trim())
+          .filter(Boolean),
     );
 
     return [
@@ -70,54 +117,43 @@ const Restaurants = () => {
   }, [restaurants]);
 
   // =====================================================
-  // FILTER RESTAURANTS
+  // FILTER + SORT
   // =====================================================
 
   const filteredRestaurants = useMemo(() => {
     let result = [...restaurants];
 
-    // ---------------------------------------------------
-    // SEARCH FILTER
-    // ---------------------------------------------------
-
+    // SEARCH
     if (searchTerm.trim()) {
       const search =
         searchTerm.trim().toLowerCase();
 
-      result = result.filter(
-        (restaurant) =>
-          [
-            restaurant.name,
-            restaurant.cuisine,
-            restaurant.location,
-          ].some((value) =>
-            value
-              .toLowerCase()
-              .includes(search),
-          ),
+      result = result.filter((restaurant) =>
+        [
+          restaurant.name,
+          restaurant.cuisine,
+          restaurant.location,
+        ].some((value) =>
+          value
+            .toLowerCase()
+            .includes(search),
+        ),
       );
     }
 
-    // ---------------------------------------------------
-    // CATEGORY / CUISINE FILTER
-    // ---------------------------------------------------
-
+    // CUISINE
     if (selectedCuisine !== "All") {
       const cuisine =
         selectedCuisine.toLowerCase();
 
-      result = result.filter(
-        (restaurant) =>
-          restaurant.cuisine
-            .toLowerCase()
-            .includes(cuisine),
+      result = result.filter((restaurant) =>
+        restaurant.cuisine
+          .toLowerCase()
+          .includes(cuisine),
       );
     }
 
-    // ---------------------------------------------------
     // SORT
-    // ---------------------------------------------------
-
     if (sortBy === "rating") {
       result.sort(
         (a, b) => b.rating - a.rating,
@@ -141,7 +177,7 @@ const Restaurants = () => {
   ]);
 
   // =====================================================
-  // SEARCH CHANGE
+  // SEARCH
   // =====================================================
 
   const handleSearchChange = (
@@ -166,7 +202,7 @@ const Restaurants = () => {
   };
 
   // =====================================================
-  // CUISINE CHANGE
+  // CUISINE
   // =====================================================
 
   const handleCuisineChange = (
@@ -188,12 +224,39 @@ const Restaurants = () => {
   };
 
   // =====================================================
+  // CLEAR ALL
+  // =====================================================
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setSelectedCuisine("All");
+    setSortBy("rating");
+    setSortOpen(false);
+
+    setSearchParams({});
+  };
+
+  // =====================================================
+  // ACTIVE FILTER STATE
+  // =====================================================
+
+  const hasFilters =
+    searchTerm.trim() !== "" ||
+    selectedCuisine !== "All" ||
+    sortBy !== "rating";
+
+  const sortLabel =
+    sortBy === "rating"
+      ? "Top Rated"
+      : "Fastest Delivery";
+
+  // =====================================================
   // LOADING
   // =====================================================
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="flex min-h-[60vh] items-center justify-center bg-zinc-50">
         <div className="text-center">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-orange-200 border-t-orange-500" />
 
@@ -211,21 +274,31 @@ const Restaurants = () => {
 
   if (isError) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center px-4">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-zinc-900">
+      <div className="flex min-h-[60vh] items-center justify-center bg-zinc-50 px-4">
+        <div className="max-w-md text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-xl font-black text-orange-500">
+            !
+          </div>
+
+          <h2 className="mt-5 text-2xl font-black text-zinc-900">
             Unable to load restaurants
           </h2>
 
-          <p className="mt-2 text-sm text-zinc-500">
+          <p className="mt-2 text-sm leading-6 text-zinc-500">
             {error instanceof Error
               ? error.message
               : "Something went wrong."}
           </p>
 
-          <p className="mt-4 text-xs text-zinc-400">
-            Please try again in a moment.
-          </p>
+          <button
+            type="button"
+            onClick={() =>
+              window.location.reload()
+            }
+            className="mt-5 rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-600"
+          >
+            Try Again
+          </button>
         </div>
       </div>
     );
@@ -242,121 +315,387 @@ const Restaurants = () => {
           HEADER
       ================================================= */}
 
-      <section className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden border-b border-zinc-200 bg-white">
 
-          <p className="text-sm font-semibold text-orange-500">
-            Discover
-          </p>
+        {/* Background decoration */}
 
-          <h1 className="mt-1 text-3xl font-black text-zinc-900 sm:text-4xl">
-            Restaurants
-          </h1>
+        <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-orange-100/70 blur-3xl" />
 
-          <p className="mt-2 text-sm text-zinc-500">
-            Find your favorite food and restaurants.
-          </p>
+        <div className="pointer-events-none absolute -bottom-40 -left-32 h-80 w-80 rounded-full bg-amber-100/50 blur-3xl" />
+
+        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+
+          {/* Heading */}
+
+          <div className="max-w-2xl">
+
+            <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-600">
+              <Star
+                size={13}
+                className="fill-orange-500"
+              />
+
+              Discover your next favorite
+            </div>
+
+            <h1 className="mt-4 text-3xl font-black tracking-tight text-zinc-900 sm:text-4xl lg:text-5xl">
+              Restaurants
+            </h1>
+
+            <p className="mt-3 text-sm leading-6 text-zinc-500 sm:text-base">
+              Explore amazing restaurants,
+              discover delicious cuisines and
+              find your perfect meal.
+            </p>
+          </div>
 
           {/* =================================================
-              ACTIVE CATEGORY
+              SEARCH BAR
           ================================================= */}
 
-          {categoryFromUrl && (
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-600">
-              <span>
-                Category:
-              </span>
+          <div className="mt-7">
 
-              <span className="font-black">
-                {categoryFromUrl}
-              </span>
+            <div className="group relative">
+
+              <Search
+                size={20}
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 transition group-focus-within:text-orange-500"
+              />
+
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(event) =>
+                  handleSearchChange(
+                    event.target.value,
+                  )
+                }
+                placeholder="Search restaurants, cuisines or locations..."
+                className="h-14 w-full rounded-2xl border border-zinc-200 bg-white pl-12 pr-12 text-sm text-zinc-900 shadow-sm outline-none transition hover:border-zinc-300 focus:border-orange-400 focus:ring-4 focus:ring-orange-100"
+              />
+
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleSearchChange("")
+                  }
+                  className="absolute right-4 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 transition hover:bg-orange-100 hover:text-orange-600"
+                  aria-label="Clear search"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* =================================================
+              FILTER TOOLBAR
+          ================================================= */}
+
+          <div className="mt-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+
+            {/* Cuisine */}
+
+            <div className="min-w-0 flex-1">
+
+              <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-400">
+                <SlidersHorizontal size={13} />
+                Browse by cuisine
+              </div>
+
+              <div className="flex gap-2 overflow-x-auto pb-2">
+                {cuisines.map((cuisine) => {
+                  const active =
+                    selectedCuisine ===
+                    cuisine;
+
+                  return (
+                    <button
+                      key={cuisine}
+                      type="button"
+                      onClick={() =>
+                        handleCuisineChange(
+                          cuisine,
+                        )
+                      }
+                      className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
+                        active
+                          ? "bg-orange-500 text-white shadow-md shadow-orange-500/20"
+                          : "border border-zinc-200 bg-white text-zinc-600 hover:border-orange-200 hover:bg-orange-50 hover:text-orange-600"
+                      }`}
+                    >
+                      {active && (
+                        <Check size={14} />
+                      )}
+
+                      {cuisine}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Sort */}
+
+            <div
+              ref={sortRef}
+              className="relative shrink-0"
+            >
 
               <button
                 type="button"
                 onClick={() =>
-                  handleCuisineChange("All")
+                  setSortOpen(
+                    (current) => !current,
+                  )
                 }
-                className="ml-1 rounded-full px-1.5 text-orange-500 transition hover:bg-orange-100 hover:text-orange-700"
-                aria-label="Clear category"
+                className="flex w-full items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-700 shadow-sm transition hover:border-orange-300 hover:bg-orange-50 sm:w-auto"
               >
-                ×
+                <span className="flex items-center gap-2">
+                  <Clock3
+                    size={16}
+                    className="text-orange-500"
+                  />
+
+                  {sortLabel}
+                </span>
+
+                <ChevronDown
+                  size={16}
+                  className={`transition ${
+                    sortOpen
+                      ? "rotate-180"
+                      : ""
+                  }`}
+                />
               </button>
+
+              {sortOpen && (
+                <div className="absolute right-0 z-30 mt-2 w-52 overflow-hidden rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSortBy("rating");
+                      setSortOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm transition ${
+                      sortBy === "rating"
+                        ? "bg-orange-50 font-bold text-orange-600"
+                        : "text-zinc-600 hover:bg-zinc-50"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Star
+                        size={15}
+                        className={
+                          sortBy ===
+                          "rating"
+                            ? "fill-orange-500"
+                            : ""
+                        }
+                      />
+
+                      Top Rated
+                    </span>
+
+                    {sortBy ===
+                      "rating" && (
+                      <Check size={15} />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSortBy(
+                        "delivery",
+                      );
+                      setSortOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3 py-3 text-sm transition ${
+                      sortBy ===
+                      "delivery"
+                        ? "bg-orange-50 font-bold text-orange-600"
+                        : "text-zinc-600 hover:bg-zinc-50"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Clock3 size={15} />
+
+                      Fastest Delivery
+                    </span>
+
+                    {sortBy ===
+                      "delivery" && (
+                      <Check size={15} />
+                    )}
+                  </button>
+
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* =================================================
+              MOBILE FILTER BUTTON
+          ================================================= */}
+
+          <button
+            type="button"
+            onClick={() =>
+              setMobileFiltersOpen(
+                (current) => !current,
+              )
+            }
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-bold text-zinc-700 shadow-sm lg:hidden"
+          >
+            <SlidersHorizontal size={17} />
+
+            {mobileFiltersOpen
+              ? "Hide filters"
+              : "More filter options"}
+
+            {hasFilters && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] text-white">
+                !
+              </span>
+            )}
+          </button>
+
+          {/* =================================================
+              MOBILE SORT
+          ================================================= */}
+
+          {mobileFiltersOpen && (
+            <div className="mt-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 lg:hidden">
+
+              <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                Sort restaurants
+              </p>
+
+              <div className="mt-3 grid grid-cols-2 gap-2">
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSortBy("rating")
+                  }
+                  className={`rounded-xl px-3 py-3 text-sm font-semibold transition ${
+                    sortBy === "rating"
+                      ? "bg-orange-500 text-white"
+                      : "bg-white text-zinc-600 hover:bg-orange-50"
+                  }`}
+                >
+                  Top Rated
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSortBy(
+                      "delivery",
+                    )
+                  }
+                  className={`rounded-xl px-3 py-3 text-sm font-semibold transition ${
+                    sortBy === "delivery"
+                      ? "bg-orange-500 text-white"
+                      : "bg-white text-zinc-600 hover:bg-orange-50"
+                  }`}
+                >
+                  Fastest
+                </button>
+
+              </div>
             </div>
           )}
 
           {/* =================================================
-              FILTERS
+              ACTIVE FILTERS
           ================================================= */}
 
-          <div className="mt-6 grid gap-4 md:grid-cols-[1fr_auto_auto]">
+          {hasFilters && (
+            <div className="mt-5 flex flex-wrap items-center gap-2">
 
-            {/* Search */}
+              <span className="text-xs font-semibold text-zinc-400">
+                Active filters:
+              </span>
 
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(event) =>
-                handleSearchChange(
-                  event.target.value,
-                )
-              }
-              placeholder="Search restaurants..."
-              className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-            />
+              {searchTerm && (
+                <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-600">
+                  Search: "{searchTerm}"
+                </span>
+              )}
 
-            {/* Cuisine */}
+              {selectedCuisine !==
+                "All" && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-600">
+                  {selectedCuisine}
 
-            <select
-              value={selectedCuisine}
-              onChange={(event) =>
-                handleCuisineChange(
-                  event.target.value,
-                )
-              }
-              className="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-            >
-              {cuisines.map((cuisine) => (
-                <option
-                  key={cuisine}
-                  value={cuisine}
-                >
-                  {cuisine}
-                </option>
-              ))}
-            </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCuisineChange(
+                        "All",
+                      )
+                    }
+                    className="rounded-full transition hover:text-orange-800"
+                    aria-label="Remove cuisine filter"
+                  >
+                    <X size={12} />
+                  </button>
+                </span>
+              )}
 
-            {/* Sort */}
+              {sortBy !== "rating" && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-600">
+                  Fastest Delivery
 
-            <select
-              value={sortBy}
-              onChange={(event) =>
-                setSortBy(event.target.value)
-              }
-              className="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-            >
-              <option value="rating">
-                Rating
-              </option>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSortBy("rating")
+                    }
+                    className="rounded-full hover:text-orange-600"
+                    aria-label="Remove sort"
+                  >
+                    <X size={12} />
+                  </button>
+                </span>
+              )}
 
-              <option value="delivery">
-                Delivery Time
-              </option>
-            </select>
-          </div>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-xs font-bold text-orange-500 transition hover:text-orange-600"
+              >
+                Clear all
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
       {/* =================================================
-          RESTAURANT RESULTS
+          RESULTS
       ================================================= */}
 
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
 
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+
           <div>
-            <h2 className="text-xl font-bold text-zinc-900">
+            <p className="text-xs font-bold uppercase tracking-wider text-orange-500">
+              Explore
+            </p>
+
+            <h2 className="mt-1 text-xl font-black text-zinc-900 sm:text-2xl">
               {filteredRestaurants.length}{" "}
-              Restaurants
+              {filteredRestaurants.length ===
+              1
+                ? "Restaurant"
+                : "Restaurants"}
             </h2>
 
             {categoryFromUrl && (
@@ -368,7 +707,21 @@ const Restaurants = () => {
               </p>
             )}
           </div>
+
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="hidden text-sm font-semibold text-orange-500 transition hover:text-orange-600 sm:block"
+            >
+              Reset filters
+            </button>
+          )}
         </div>
+
+        {/* =================================================
+            GRID
+        ================================================= */}
 
         {filteredRestaurants.length > 0 ? (
           <RestaurantGrid
@@ -377,28 +730,32 @@ const Restaurants = () => {
             }
           />
         ) : (
-          <div className="rounded-2xl border border-dashed border-zinc-300 bg-white py-16 text-center">
+          <div className="rounded-3xl border border-dashed border-zinc-300 bg-white px-6 py-20 text-center">
 
-            <h3 className="text-lg font-bold text-zinc-900">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50">
+              <Search
+                size={26}
+                className="text-orange-500"
+              />
+            </div>
+
+            <h3 className="mt-5 text-xl font-black text-zinc-900">
               No restaurants found
             </h3>
 
-            <p className="mt-2 text-sm text-zinc-500">
-              Try changing your search or
-              category.
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500">
+              We couldn't find restaurants
+              matching your current search
+              or filters.
             </p>
 
-            {categoryFromUrl && (
-              <button
-                type="button"
-                onClick={() =>
-                  handleCuisineChange("All")
-                }
-                className="mt-5 rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-600"
-              >
-                View all restaurants
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-6 rounded-xl bg-orange-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600"
+            >
+              Clear Filters
+            </button>
           </div>
         )}
       </main>
